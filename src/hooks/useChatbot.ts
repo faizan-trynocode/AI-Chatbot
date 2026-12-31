@@ -4,7 +4,8 @@ import { useState } from "react";
 
 export interface Message {
     text: string;
-    sender: "user" | "bot"
+    sender: "user" | "bot";
+    isError?: boolean;
 }
 
 const useChatbot = () => {
@@ -19,14 +20,18 @@ const useChatbot = () => {
         setMessages(newMessages);
         setIsLoading(true);
 
+        const apiMessages = newMessages
+            .filter((msg) => !msg.isError)
+            .map((msg) => ({
+                role: msg.sender === "user" ? "user" : "assistant",
+                content: msg.text,
+            }));
+
         try {
             const response = await axios.post("https://api.openai.com/v1/chat/completions",
                 {
                     model: "gpt-6-luna",
-                    messages: [{
-                        role: 'user',
-                        content: trimmed,
-                    }]
+                    messages: apiMessages,
                 },
                 {
                     headers: {
@@ -42,7 +47,11 @@ const useChatbot = () => {
             console.error("Error", error)
             setMessages(prevMessages => [
                 ...prevMessages,
-                { text: "Sorry, something went wrong while generating a response. Please try again.", sender: "bot" }
+                {
+                    text: "Sorry, something went wrong while generating a response. Please try again.",
+                    sender: "bot",
+                    isError: true,
+                }
             ])
         } finally {
             setIsLoading(false);
