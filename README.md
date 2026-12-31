@@ -17,6 +17,7 @@ A clean, modern AI chatbot built with **React**, **TypeScript**, **Vite**, and *
 
 1. **Install dependencies**
 
+   ```bash
    npm install
    ```
 
